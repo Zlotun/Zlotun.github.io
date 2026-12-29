@@ -70,6 +70,7 @@ a {color: inherit; text-underline-offset: .33em; text-decoration-thickness: 1px}
 button, textarea {font: inherit; color: inherit}
 a, button, label, input[type=radio] {cursor: pointer}
 :focus-visible {outline: 3px solid currentColor; outline-offset: 5px}
+[tabindex="-1"]:focus {outline: none}
 ::selection {background: var(--champagne); color: var(--ink)}
 .skip, .sr {position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden}
 .skip:focus {z-index: 3; width: auto; height: auto; clip-path: none; background: var(--ink); color: var(--ivory); padding: 1rem}
@@ -151,21 +152,11 @@ td strong {display: inline-grid; place-items: center; width: 2.16rem; height: 2.
   text-wrap: pretty;
 }
 #program {margin-top: .95em}
-.dress {border-top: 1px solid var(--rule); grid-template-columns: .87fr 1.13fr}
-.dress ul {list-style: none; display: flex; padding: 0; justify-content: space-between; gap: 6px}
-.dress li {width: 19%; text-align: center; font-size: clamp(.85rem, 1.05vw, 1rem); line-height: 1.24}
-.dress li::before {
-  content: "";
-  display: block;
-  width: 94%;
-  max-width: 6rem;
-  aspect-ratio: 1;
-  background: var(--swatch);
-  border-radius: 50%;
-  border: 1px solid var(--rule);
-  box-shadow: inset 0 2px 6px rgba(255, 255, 255, .28), inset 0 -6px 12px rgba(51, 31, 23, .16), 0 4px 12px rgba(51, 31, 23, .08);
-  margin: 0 auto .92rem;
-}
+.dress {border-top: 1px solid var(--rule); grid-template-columns: .82fr 1.18fr}
+.dress ul {list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; gap: 14px 10px; align-items: start}
+.dress li {text-align: center; font-size: clamp(.82rem, .98vw, .96rem); line-height: 1.28; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: .62rem}
+.brush-stroke {display: block; width: 100%; max-width: 148px; height: auto; overflow: visible}
+.brush-label {display: block; font-weight: 500; color: var(--ink)}
 #reply {padding: var(--space) var(--gutter); text-align: center; background: var(--sand)}
 #reply>p {margin-inline: auto; max-width: 54ch; text-wrap: balance}
 fieldset {border: none; display: flex; justify-content: space-between; gap: .7rem; padding: 0 0 1.1rem; flex-wrap: wrap}
@@ -193,7 +184,10 @@ footer a {white-space: nowrap; padding-block: .8rem}
   h1 em {display: block; font-size: .5em; line-height: .72}
   .type time {font-size: clamp(1.66rem, 6vw, 2rem); gap: .66em}
   picture {margin-top: 0}
-  .dress li {font-size: clamp(.74rem, 3.1vw, .89rem); overflow-wrap: anywhere}
+  .dress ul {grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.2rem .8rem}
+  .dress li {grid-column: span 2; font-size: .88rem}
+  .dress li:nth-child(4) {grid-column: 2 / span 2}
+  .dress li:nth-child(5) {grid-column: 4 / span 2}
   fieldset {justify-content: flex-start; gap: .25rem 1.5rem}
   footer p {max-width: 10em}
 }
@@ -203,9 +197,9 @@ footer a {white-space: nowrap; padding-block: .8rem}
   .actions .button {width: 100%}
 }
 @media (max-width: 430px) {
-  .dress ul {flex-wrap: wrap; justify-content: center; gap: 1.25rem 4%}
-  .dress li {width: 30%; font-size: .89rem}
-  .dress li::before {max-width: 4.3rem}
+  .dress ul {gap: 1.1rem .6rem}
+  .dress li {font-size: .84rem}
+  .brush-stroke {max-width: 112px}
   footer p span {display: block}
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -220,18 +214,165 @@ footer a {white-space: nowrap; padding-block: .8rem}
   .letter {color: var(--ink)}
   .letter h2 {color: var(--mocha)}
   .paper, .dress {padding-block: 1rem}
-  .dress li::before {print-color-adjust: exact}
+  .brush-stroke {print-color-adjust: exact; -webkit-print-color-adjust: exact}
 }
 
 /* Письмо и анкета */
-#envelope {padding: 0; width: min(91vw,32rem); border: 0; color: var(--ink); background: var(--ivory); text-align: center; box-shadow: 0 15px 70px #24170f36}
-#envelope::backdrop {background: rgb(49 32 22 / 70%)}
+body.is-veiled > :not(#envelope) {visibility: hidden; pointer-events: none}
+#envelope {
+  padding: clamp(16px, 4svh, 40px) 16px;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 26%, #fcfaf6 0%, #f1e8dc 62%, #e6d7c6 100%);
+  text-align: center;
+  overflow-y: auto;
+}
+#envelope[open] {display: grid; place-items: center}
+#envelope::backdrop {background: #ede3d6}
 :root:has(#envelope[open]) {overflow: hidden}
-.envelope-face {margin: .65rem; border: 1px solid var(--taupe); padding: clamp(24px,6svh,56px) 1rem; background: linear-gradient(160deg, #efe5d8 23%,transparent 23.2%),linear-gradient(-160deg, #f4ece1 23%,transparent 23.2%)}
-.seal {display: grid; grid-auto-flow: column; place-content: center; align-items: baseline; margin: auto; width: 4.65rem; height: 4.65rem; border-radius: 50%; background: var(--ink); color: var(--champagne); box-shadow: inset 0 0 0 4px var(--mocha),inset 0 0 0 5px var(--champagne); font: 500 1.8rem var(--serif)}
-.seal span {font: italic 1rem var(--serif); margin: 0 .11em}
-#salutation {font: italic 500 clamp(2.5rem,7vw,3.8rem)/1.06 var(--serif); margin: .55em auto .28em}
-.postmark {font-size: .94rem; color: var(--mocha); margin-bottom: 1.8rem}
+.env-stage {
+  width: min(100%, 450px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  position: relative;
+}
+.env-shell {
+  position: relative;
+  width: 100%;
+  perspective: 1100px;
+}
+.env-pocket {
+  position: relative;
+  width: 100%;
+  min-height: clamp(248px, 40svh, 300px);
+  border-radius: 6px;
+  border: 1px solid rgba(143, 115, 97, .46);
+  background: linear-gradient(165deg, #f8f1e8 0%, #ebdecb 100%);
+  box-shadow: 0 22px 54px rgba(51, 31, 23, .17), 0 4px 14px rgba(51, 31, 23, .08);
+  overflow: visible;
+  transition: min-height .45s ease;
+}
+.env-liner {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, #d7bfa7 0%, #e7d6c4 48%, #f3e9dc 100%);
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+.env-stage.is-open .env-liner {opacity: 1}
+.env-wings {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.env-wings::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(31deg, #eadbc9 49.4%, rgba(143, 115, 97, .26) 49.7%, transparent 50.2%) bottom left / 50.4% 66% no-repeat,
+    linear-gradient(-31deg, #e2d0bc 49.4%, rgba(143, 115, 97, .26) 49.7%, transparent 50.2%) bottom right / 50.4% 66% no-repeat;
+}
+.env-wings::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54%;
+  background: linear-gradient(180deg, #f5ece1 0%, #eadac7 100%);
+  clip-path: polygon(0 100%, 50% 10%, 100% 100%);
+  border-top: 1px solid rgba(143, 115, 97, .24);
+  filter: drop-shadow(0 -2px 4px rgba(51, 31, 23, .06));
+}
+.env-flap {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 48%;
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform .72s cubic-bezier(.22, .74, .28, 1), filter .4s ease;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(51, 31, 23, .14));
+}
+.env-flap-shape {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(175deg, #f7efe5 0%, #e7d5c0 88%, #dcc5ac 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.env-stage.is-open {padding-top: clamp(82px, 13svh, 132px)}
+.env-stage.is-open .env-flap {
+  transform: rotateX(174deg);
+  z-index: 1;
+  filter: drop-shadow(0 -2px 5px rgba(51, 31, 23, .08));
+}
+.env-stage.is-open .env-wings {opacity: .34; transition: opacity .45s ease}
+#envelope .seal {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.15rem;
+  width: 5.15rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 22%, #7d543c 0%, #46281c 64%, #2d1810 100%);
+  box-shadow: 0 8px 18px rgba(51, 31, 23, .34), inset 0 0 0 3px #8c6043, inset 0 0 0 5px #3f2419, inset 0 0 0 6.5px #dfba74;
+  transition: opacity .22s ease, transform .28s ease;
+  pointer-events: none;
+}
+#envelope .seal svg {width: 3.15rem; height: auto}
+.env-stage.is-open .seal {opacity: 0; transform: translate(-50%, -50%) scale(.84)}
+.env-front-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  padding-top: .35rem;
+}
+#salutation {font: italic 500 clamp(2.35rem, 6.8vw, 3.55rem)/1.05 var(--serif); margin: 0; color: var(--ink)}
+.postmark {font-size: .95rem; color: var(--mocha); margin-bottom: 1.05rem; letter-spacing: .02em}
+.letter-inside {
+  position: relative;
+  z-index: 4;
+  width: calc(100% - 24px);
+  margin: 0 auto;
+  background: #fffdf9;
+  border: 1px solid #d5bfa9;
+  box-shadow: 0 14px 36px rgba(51, 31, 23, .16), inset 0 0 0 5px #fffdf9, inset 0 0 0 6px rgba(202, 178, 153, .45);
+  padding: clamp(22px, 4.5vw, 36px) clamp(18px, 4vw, 32px);
+  text-align: center;
+}
+.env-stage.is-open .env-pocket {
+  min-height: auto;
+  padding: clamp(16px, 3vw, 24px) 0 18px;
+}
+.letter-crest {display: inline-flex; justify-content: center; margin-bottom: .5rem}
+.letter-kicker {font-size: .88rem; color: var(--mocha); letter-spacing: .03em; margin-bottom: .35rem}
+.letter-inside h2 {font: italic 500 clamp(2rem, 6.5vw, 3rem)/1.08 var(--serif); color: var(--ink); margin: 0 0 .55rem}
+.letter-inside .letter-copy {max-width: 31ch; margin: 0 auto 1.35rem; font-size: clamp(.98rem, 1.25vw, 1.08rem); line-height: 1.58; color: var(--text); text-wrap: pretty}
+.letter-inside .letter-sig {font: italic 500 1.25rem/1.2 var(--serif); color: var(--mocha); margin: 0 auto 1.35rem}
+#envelope.closing {opacity: 0; transition: opacity .26s ease}
 #days {display: block; font-size: .94rem; margin-top: .9rem; letter-spacing: .045em; color: var(--mocha)}
 #salutation,#welcome,#receipt {overflow-wrap:anywhere}
 #rsvp {width: min(100%,36rem); margin: 2rem auto 0; text-align: left; background: var(--ivory); padding: clamp(1.1rem,4vw,2.1rem); border: 1px solid var(--rule)}
@@ -253,7 +394,7 @@ footer a {white-space: nowrap; padding-block: .8rem}
 #rsvp .actions {justify-content:space-between;align-items:center}
 #next {margin-left:auto; width:auto}
 #receipt:empty {display:none}
-#receipt {font-weight:500; text-wrap:balance}
+#receipt {font-weight:500; text-wrap:balance; margin-top: 1.2rem}
 @media (max-width:520px) {
   .beverages {grid-template-columns:1fr}
   #rsvp .actions {gap:.4rem}
@@ -262,34 +403,71 @@ footer a {white-space: nowrap; padding-block: .8rem}
   .party {grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:no-preference) {
-  #envelope[open],#rsvp fieldset:not([hidden]) {animation:openLetter .38s ease-out both}
-  #envelope[open].opening {animation:openLetter .31s ease-in reverse both}
-  @keyframes openLetter {from {opacity:0; transform:translateY(.8rem)} to {opacity:1; transform:none}}
+  #rsvp fieldset:not([hidden]) {animation:openLetter .34s ease-out both}
+  .env-stage.is-open .letter-inside {animation:letterRise .62s .16s cubic-bezier(.22, .74, .28, 1) both}
+  @keyframes openLetter {from {opacity:0; transform:translateY(.7rem)} to {opacity:1; transform:none}}
+  @keyframes letterRise {from {opacity:0; transform:translateY(52px) scale(.96)} to {opacity:1; transform:translateY(0) scale(1)}}
+}
+@media (prefers-reduced-motion:reduce) {
+  .env-flap, .env-liner, .env-wings, #envelope .seal, #envelope.closing {transition: none !important; animation: none !important}
 }
 @media print {#envelope,#again,#rsvp,#amend,#receipt,#reply {display:none!important}}
 
-#questions {margin:1.75rem auto 0;max-width:31rem;text-align:left;border-block:1px solid var(--rule);padding:.5rem 0}
-#questions summary {cursor:pointer;padding:.85rem 0}
-#questions ol {padding-left:1.7rem;color:var(--text);line-height:1.65}
-#questions li {margin-bottom:.5rem}
-#envelope .seal {display:flex;align-items:center;justify-content:center;height:5.25rem;width:5.25rem;background:radial-gradient(circle at 30% 20%,#7a523b,#3a2117 68%);box-shadow:0 6px 12px #331f1730,inset 0 0 0 3px #835940,inset 0 0 0 5px #45291e,inset 0 0 0 6px #cab299}
-#envelope .seal svg {width:3.2rem}
 #rsvp .typed input::placeholder,#rsvp .typed textarea::placeholder{color:#785d51}
 @media (max-width:490px){#rsvp .button {width:auto;min-width:0}#next {flex:1}}
 
 </style>
   
-</head>
+<style>.dress-art{margin:0;min-width:0;width:100%;}.dress-art img{display:block;width:100%;height:auto;mix-blend-mode:multiply;}</style></head>
 <body id="top">
 <dialog id="envelope" aria-labelledby="salutation">
-  <div class="envelope-face">
-    <div class="seal" aria-hidden="true"><svg width="61" height="44" viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
-        <circle cx="22" cy="22" r="16"/><circle cx="42" cy="22" r="16"/>
-        <path d="M22 6A16 16 0 0 1 38 22" stroke="#613b2a" stroke-width="6"/><path d="M22 6A16 16 0 0 1 38 22"/>
-      </svg></div>
-    <p id="salutation">Для вас</p>
-    <p class="postmark">Алтан и Тамара · 07.08.2027</p>
-    <button class="button" type="button" id="unseal" autofocus>Открыть приглашение</button>
+  <div class="env-stage" id="env-stage">
+    <div class="env-shell">
+      <div class="env-pocket">
+        <div class="env-liner" aria-hidden="true"></div>
+        <div class="env-flap" aria-hidden="true"><div class="env-flap-shape"></div></div>
+        <div class="seal" aria-hidden="true">
+          <svg width="64" height="44" viewBox="0 0 64 44" fill="none" stroke-linecap="round" aria-hidden="true">
+            <defs>
+              <linearGradient id="goldRing" x1="8" y1="6" x2="56" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#faecc0"/>
+                <stop offset="48%" stop-color="#dfb256"/>
+                <stop offset="100%" stop-color="#9e6d24"/>
+              </linearGradient>
+            </defs>
+            <circle cx="22" cy="22" r="14.5" stroke="#5c3614" stroke-width="5.2"/>
+            <circle cx="22" cy="22" r="14.5" stroke="url(#goldRing)" stroke-width="3.1"/>
+            <circle cx="42" cy="22" r="14.5" stroke="#5c3614" stroke-width="5.2"/>
+            <circle cx="42" cy="22" r="14.5" stroke="url(#goldRing)" stroke-width="3.1"/>
+            <path d="M22 7.5A14.5 14.5 0 0 1 36.5 22" stroke="#46281c" stroke-width="6.4"/>
+            <path d="M22 7.5A14.5 14.5 0 0 1 36.5 22" stroke="url(#goldRing)" stroke-width="3.1"/>
+          </svg>
+        </div>
+        <div class="env-wings" aria-hidden="true"></div>
+        <div class="letter-inside" id="letter-inside" hidden>
+          <div class="letter-crest" aria-hidden="true">
+            <svg width="46" height="32" viewBox="0 0 64 44" fill="none" stroke-linecap="round">
+              <circle cx="22" cy="22" r="14.5" stroke="#9e6d24" stroke-width="3.2"/>
+              <circle cx="22" cy="22" r="14.5" stroke="#dfb256" stroke-width="1.8"/>
+              <circle cx="42" cy="22" r="14.5" stroke="#9e6d24" stroke-width="3.2"/>
+              <circle cx="42" cy="22" r="14.5" stroke="#dfb256" stroke-width="1.8"/>
+              <path d="M22 7.5A14.5 14.5 0 0 1 36.5 22" stroke="#fffdf9" stroke-width="5"/>
+              <path d="M22 7.5A14.5 14.5 0 0 1 36.5 22" stroke="#dfb256" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <p class="letter-kicker">7 августа 2027 · суббота</p>
+          <h2 id="letter-heading">Дорогие наши!</h2>
+          <p class="letter-copy">Мы женимся и очень хотим разделить этот тёплый день с самыми близкими. Будем счастливы видеть вас рядом на нашей свадьбе.</p>
+          <p class="letter-sig">Алтан и Тамара</p>
+          <button class="button" type="button" id="letter-next">Далее</button>
+        </div>
+      </div>
+    </div>
+    <div class="env-front-cta" id="env-front-cta">
+      <p id="salutation">Для вас</p>
+      <p class="postmark">Алтан и Тамара · 7 августа 2027</p>
+      <button class="button" type="button" id="unseal" autofocus>Открыть приглашение</button>
+    </div>
   </div>
 </dialog>
   <a class="skip" href="#details">Перейти к подробностям</a>
@@ -341,12 +519,6 @@ footer a {white-space: nowrap; padding-block: .8rem}
             <tr><td>30</td><td>31</td><td></td><td></td><td></td><td></td><td></td></tr>
           </tbody>
         </table>
-        <a class="button" download="07-08-2027.ics" href="data:text/calendar;charset=utf-8;base64,QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KQ0FMU0NBTEU6R1JFR09SSUFODQpQUk9ESUQ6LS8vQWx0YW4gYW5kIFRhbWFyYS8vSW52aXRhdGlvbi8vUlUNCkJFR0lOOlZFVkVOVA0KVUlEOjA3MDgyMDI3LWludml0YXRpb25AemxvdHVuLmdpdGh1Yi5pbw0KRFRTVEFNUDoyMDI2MTIyN1QwODAwMDBaDQpEVFNUQVJUO1ZBTFVFPURBVEU6MjAyNzA4MDcNCkRURU5EO1ZBTFVFPURBVEU6MjAyNzA4MDgNClNVTU1BUlk60KHQstCw0LTRjNCx0LAg0JDQu9GC0LDQvdCwINC4INCi0LDQvNCw0YDRiw0KREVTQ1JJUFRJT0460JLRgNC10LzRjyDQuCDQvNC10YHRgtC+INGB0L7QvtCx0YnQuNC8INC/0L7Qt9C20LUuDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo=">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/>
-          </svg>
-          Скачать дату для календаря
-        </a>
       </div>
       <div class="information">
         <h2>Где встретимся</h2>
@@ -360,26 +532,18 @@ footer a {white-space: nowrap; padding-block: .8rem}
         <h2 id="palette">Дресс-код</h2>
         <p>Мы очень старались сделать праздник красивым и будем рады, если в своих нарядах вы поддержите тёплую палитру нашей свадьбы. Строгих ограничений нет — используйте эти оттенки для вдохновения.</p>
       </div>
-      <ul aria-label="Палитра приглашения">
-        <li style="--swatch:radial-gradient(circle at 30% 28%, #5b3c2d 0%, #382117 44%, #22120c 100%)">Горький шоколад</li>
-        <li style="--swatch:radial-gradient(circle at 32% 28%, #91654b 0%, #694633 48%, #472d1f 100%)">Какао</li>
-        <li style="--swatch:radial-gradient(circle at 34% 26%, #b69a87 0%, #8f7361 50%, #664e40 100%)">Тёплый мокко</li>
-        <li style="--swatch:radial-gradient(circle at 32% 26%, #e5d3bf 0%, #cab299 52%, #a28971 100%)">Шампань</li>
-        <li style="--swatch:radial-gradient(circle at 32% 26%, #f9f2ea 0%, #e6d6c7 52%, #cbb6a2 100%)">Айвори</li>
-      </ul>
+      <figure class="dress-art"><img src="/assets/wedding/palette-3.png" width="1536" height="1024" loading="lazy" decoding="async" alt="Пять мазков в оттенках горького шоколада, какао, тёплого мокко, шампани и айвори"></figure>
     </section>
     <section id="reply" aria-labelledby="question">
   <h2 id="question">Будете с нами?</h2>
-  <p id="replyIntro">Помогите нам спланировать ужин. На четыре коротких вопроса уйдёт около минуты.</p>
-  <details id="questions" hidden><summary>Какие вопросы будут в анкете?</summary>
-  <ol><li>Сможете ли вы прийти 7 августа?</li><li>Сколько будет взрослых и детей?</li><li>Какие напитки вы предпочитаете?</li><li>Что учесть при составлении меню?</li></ol></details>
+  <p id="replyIntro">Пожалуйста, подтвердите своё присутствие. Это займёт около минуты.</p>
   <noscript>Для сохранения ответа включите JavaScript в браузере.</noscript>
   <form id="rsvp" hidden>
-    <div id="trail"><span id="step" aria-live="polite"></span><progress id="meter" max="4" value="1" aria-label="Шаги анкеты"></progress></div>
+    <div id="trail"><span id="step" aria-live="polite"></span><progress id="meter" max="3" value="1" aria-label="Шаги анкеты"></progress></div>
     <input type="text" name="website" tabindex="-1" aria-hidden="true" autocomplete="off" hidden>
     <fieldset>
       <legend tabindex="-1">Сможете прийти 7 августа?</legend>
-      <label class="typed">Как вас зовут?<input name="name" autocomplete="name" required maxlength="90" pattern=".*\S.*"></label>
+      <label class="typed"><span id="guest-name-label">Как вас зовут?</span><input name="name" autocomplete="name" required maxlength="90" pattern=".*\S.*"></label>
       <label><input type="radio" name="attend" required value="yes">Да, с радостью</label>
       <label><input type="radio" name="attend" value="maybe">Пока не знаю</label>
       <label><input type="radio" name="attend" value="no">Не получится</label>
@@ -407,10 +571,6 @@ footer a {white-space: nowrap; padding-block: .8rem}
         <label><input name="drinks" type="checkbox" value="Коньяк">Коньяк</label>
         <label><input name="drinks" type="checkbox" value="Другое">Другое</label>
       </div>
-    </fieldset>
-    <fieldset hidden disabled>
-      <legend tabindex="-1">Что учесть для ужина?</legend>
-      <label class="typed">Пожелания к меню, если есть<textarea name="menu" rows="3" maxlength="360" placeholder="Например, без мяса или рыбы"></textarea></label>
     </fieldset>
     <small id="privacy" hidden>Ваш ответ сохранится в закрытой таблице для подготовки свадьбы. Нажимая «Сохранить ответ», вы соглашаетесь на это.</small>
     <div class="actions">
@@ -449,13 +609,17 @@ function countDays(date) {
 }
 
 (function(){
+  const DEMO_MODE = false;
   const endpoint = 'https://script.google.com/macros/s/AKfycbzA33Tp1n3j9JXngmpmS9KfEB_3Gyb9rutaSPbc3IJucHs0qMs5ANAHDPD7fwXSn68MoA/exec';
   const $ = id=>document.getElementById(id);
-  const guest=invite(location.hash,location.pathname);
-  const envelope=$('envelope'), form=$('rsvp'), receipt=$('receipt');
+  const inviteHash=DEMO_MODE && window.parent!==window ? window.parent.location.hash : location.hash;
+  const guest=invite(inviteHash,DEMO_MODE?'':location.pathname);
+  const envelope=$('envelope'), envStage=$('env-stage'), envCta=$('env-front-cta'), letterInside=$('letter-inside'), form=$('rsvp'), receipt=$('receipt');
   if (guest.name && !guest.invalid) {
     $('salutation').textContent=guest.name+'!';
     $('welcome').textContent=guest.name+', мы вас ждём!';
+    $('letter-heading').textContent=guest.name+', мы вас ждём!';
+    $('guest-name-label').textContent='Ваше имя';
     form.elements.namedItem('name').value=guest.name;
   }
   function tick() {
@@ -466,46 +630,81 @@ function countDays(date) {
   setInterval(tick,60000);
   document.addEventListener('visibilitychange',tick);
 
-  if(location.hash.startsWith('#/')) {
-    document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
-      if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey) return;
-      const target=$(a.hash.slice(1));
-      if(target) {
-        e.preventDefault();
-        target.tabIndex=-1;
-        target.focus({preventScroll:true});
-        target.scrollIntoView();
-      }
-    }));
-  }
-  if(typeof envelope.showModal==='function'){
-    const open=()=>{envelope.classList.remove('opening');envelope.showModal();};
-    $('again').hidden=false;
-    $('again').onclick=open;
-    $('unseal').onclick=()=>{
-      if(envelope.classList.contains('opening'))return;
-      envelope.classList.add('opening');
-      const close=()=>{if(envelope.open)envelope.close();};
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches)close();
-      else setTimeout(close,320);
-    };
-    const seen='opened:'+location.pathname+(guest.name||'');
-    let first=true;
-    try{first=!sessionStorage.getItem(seen);}catch(_){}
-    envelope.addEventListener('close',()=>{try{sessionStorage.setItem(seen,'1');}catch(_){}});
-    if(first && (!location.hash||location.hash.startsWith('#/'))) open();
+  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smoothScroll=target=>{
+    if(!target)return;
+    const behavior=reducedMotion()?'auto':'smooth';
+    if(target.id==='top') window.scrollTo({top:0,behavior});
+    else target.scrollIntoView({behavior});
+  };
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey) return;
+    const id=(a.getAttribute('href')||'').slice(1);
+    const target=$(id);
+    if(target) {
+      e.preventDefault();
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      smoothScroll(target);
+    }
+  }));
+
+  const pageParts=[document.querySelector('header'),document.querySelector('main'),document.querySelector('footer')].filter(Boolean);
+  function setVeiled(veiled){
+    document.body.classList.toggle('is-veiled',veiled);
+    pageParts.forEach(el=>{el.inert=veiled;});
   }
 
-  const key=guest.key;
-  const connected=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint);
-  if(!connected || !key || guest.invalid) {
+  if(typeof envelope.showModal==='function'){
+    const openEnvelope=()=>{
+      envStage.classList.remove('is-open');
+      envCta.hidden=false;
+      letterInside.hidden=true;
+      envelope.classList.remove('closing');
+      setVeiled(true);
+      if(!envelope.open)envelope.showModal();
+      $('unseal').focus();
+    };
+    $('again').hidden=false;
+    $('again').onclick=openEnvelope;
+    $('unseal').onclick=()=>{
+      if(envStage.classList.contains('is-open'))return;
+      envStage.classList.add('is-open');
+      envCta.hidden=true;
+      letterInside.hidden=false;
+      requestAnimationFrame(()=>$('letter-next').focus());
+    };
+    $('letter-next').onclick=()=>{
+      if(envelope.classList.contains('closing'))return;
+      const finish=()=>{
+        if(envelope.open)envelope.close();
+        envelope.classList.remove('closing');
+        setVeiled(false);
+        window.scrollTo({top:0,behavior:'auto'});
+        const coverHeading=$('names');
+        if(coverHeading){coverHeading.tabIndex=-1;coverHeading.focus({preventScroll:true});}
+      };
+      if(reducedMotion()){finish();return;}
+      envelope.classList.add('closing');
+      setTimeout(finish,260);
+    };
+    envelope.addEventListener('cancel',e=>{e.preventDefault();});
+    openEnvelope();
+  }
+
+  const key=DEMO_MODE?'demo-local':guest.key;
+  const connected=!DEMO_MODE && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint);
+  if(!DEMO_MODE && (!connected || !key || guest.invalid)) {
     $('replyIntro').textContent=guest.invalid?'Откройте личную ссылку целиком из приглашения.':
       connected?'Чтобы ответить, откройте свою личную ссылку. Мы присылаем её каждому гостю или семье отдельно.':
-      'Чуть позже мы пришлём вам личную ссылку для подтверждения. Пока можно посмотреть вопросы.';
-    $('questions').hidden=false;
+      'Чуть позже мы пришлём вам личную ссылку для подтверждения.';
     const link=document.querySelector('a.respond');
     if(link)link.textContent='Анкета';
     return;
+  }
+  if(DEMO_MODE) {
+    $('replyIntro').textContent='Пожалуйста, подтвердите своё присутствие. Тестовый ответ сохранится только локально.';
+    $('privacy').textContent='Тестовый режим: ответ сохраняется только в вашем браузере и никуда не отправляется.';
   }
   const pages=Array.from(form.querySelectorAll('fieldset'));
   const prev=$('prev'),next=$('next'),amend=$('amend');
@@ -514,7 +713,7 @@ function countDays(date) {
   let page=0, busy=false;
   function paint(focus){
     pages.forEach((f,i)=>{f.disabled=f.hidden=i!==page;});
-    const max=short()?1:4;
+    const max=short()?1:pages.length;
     $('step').textContent='Шаг '+(page+1)+' из '+max;
     $('meter').max=max;
     $('meter').value=page+1;
@@ -545,11 +744,21 @@ function countDays(date) {
       first.reportValidity();
       return;
     }
-    if(!short()&&page<3){go(page+1);return;}
+    if(!short()&&page<pages.length-1){go(page+1);return;}
     const get=n=>field(n).value.trim();
     const data={key,kind:'personal',name:get('name'),attend:field('attend').value,
       website:get('website')};
-    if(!short())Object.assign(data,{adults:Number(get('adults')),kids:Number(get('kids')),withWhom:get('withWhom'),drinks,menu:get('menu')});
+    if(!short())Object.assign(data,{adults:Number(get('adults')),kids:Number(get('kids')),withWhom:get('withWhom'),drinks,menu:''});
+    if(DEMO_MODE) {
+      try{sessionStorage.setItem('wedding2027.demo.rsvp',JSON.stringify(data));}catch(_){}
+      form.hidden=true;
+      amend.hidden=false;
+      receipt.textContent=data.attend==='yes'?'Тестовый ответ сохранён локально (данные никуда не отправляются). До встречи на свадьбе!':
+        data.attend==='maybe'?'Тестовый ответ сохранён локально (данные никуда не отправляются). Можно вернуться и изменить его в любой момент.':
+        'Тестовый ответ сохранён локально (данные никуда не отправляются). Спасибо!';
+      receipt.focus();
+      return;
+    }
     busy=true;
     prev.disabled=next.disabled=pages[page].disabled=true;
     next.textContent='Сохраняем…';
