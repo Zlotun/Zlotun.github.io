@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#faf5e9">
+  <meta name="theme-color" content="#faf7f2">
   <title>Алтан и Тамара — 7 августа 2027</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%2380531c%22%20stroke-width%3D%228%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%23e1b45e%22%20stroke-width%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%2380531c%22%20stroke-width%3D%228%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%23e1b45e%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M22%2016%20A16%2016%200%200%201%2038%2032%22%20stroke%3D%22%2380531c%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M22%2016%20A16%2016%200%200%201%2038%2032%22%20stroke%3D%22%23f1d08b%22%20stroke-width%3D%225.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
   <style>
@@ -42,21 +42,24 @@
   unicode-range: U+0000-00FF,U+2000-206F;
 }
 :root {
-  --ink: #38251f;
-  --mocha: #755344;
-  --taupe: #aa9280;
-  --champagne: #e4cda7;
-  --ivory: #faf5e9;
-  --gold: #885f2e;
-  --text: #594338;
-  --sand: #efe3ce;
-  --rule: #a18b785c;
+  --ink: #331f17;
+  --mocha: #694633;
+  --taupe: #8f7361;
+  --champagne: #cab299;
+  --pearl: #e6d6c7;
+  --ivory: #faf7f2;
+  --porcelain: #ffffff;
+  --gold: #7d5630;
+  --text: #503a2f;
+  --sand: #f2eae0;
+  --rule: rgba(143, 115, 97, .28);
   --serif: Cormorant, 'Times New Roman', serif;
+  --sans: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   --gutter: clamp(20px, 6vw, 130px);
   --space: clamp(66px, 8vw, 136px);
   color: var(--ink);
   background: var(--ivory);
-  font: 400 100%/1.6 'Segoe UI', sans-serif;
+  font: 400 100%/1.6 var(--sans);
   scroll-padding-top: 1.5rem;
   accent-color: var(--ink);
 }
@@ -160,6 +163,7 @@ td strong {display: inline-grid; place-items: center; width: 2.16rem; height: 2.
   background: var(--swatch);
   border-radius: 50%;
   border: 1px solid var(--rule);
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, .28), inset 0 -6px 12px rgba(51, 31, 23, .16), 0 4px 12px rgba(51, 31, 23, .08);
   margin: 0 auto .92rem;
 }
 #reply {padding: var(--space) var(--gutter); text-align: center; background: var(--sand)}
@@ -223,7 +227,7 @@ footer a {white-space: nowrap; padding-block: .8rem}
 #envelope {padding: 0; width: min(91vw,32rem); border: 0; color: var(--ink); background: var(--ivory); text-align: center; box-shadow: 0 15px 70px #24170f36}
 #envelope::backdrop {background: rgb(49 32 22 / 70%)}
 :root:has(#envelope[open]) {overflow: hidden}
-.envelope-face {margin: .65rem; border: 1px solid var(--taupe); padding: clamp(24px,6svh,56px) 1rem; background: linear-gradient(160deg, #eddfcb 23%,transparent 23.2%),linear-gradient(-160deg, #f1e7d6 23%,transparent 23.2%)}
+.envelope-face {margin: .65rem; border: 1px solid var(--taupe); padding: clamp(24px,6svh,56px) 1rem; background: linear-gradient(160deg, #efe5d8 23%,transparent 23.2%),linear-gradient(-160deg, #f4ece1 23%,transparent 23.2%)}
 .seal {display: grid; grid-auto-flow: column; place-content: center; align-items: baseline; margin: auto; width: 4.65rem; height: 4.65rem; border-radius: 50%; background: var(--ink); color: var(--champagne); box-shadow: inset 0 0 0 4px var(--mocha),inset 0 0 0 5px var(--champagne); font: 500 1.8rem var(--serif)}
 .seal span {font: italic 1rem var(--serif); margin: 0 .11em}
 #salutation {font: italic 500 clamp(2.5rem,7vw,3.8rem)/1.06 var(--serif); margin: .55em auto .28em}
@@ -239,13 +243,13 @@ footer a {white-space: nowrap; padding-block: .8rem}
 #meter::-webkit-progress-bar {background:var(--sand)}
 #meter::-webkit-progress-value {background:var(--mocha)}
 #rsvp .typed {display:block; font-size: .96rem; margin:.6rem 0 1rem}
-#rsvp .typed :is(input,textarea) {width:100%; min-width:0; display:block; min-height:46px; border:1px solid var(--taupe); border-radius:0; margin-top:.4rem; padding:.6rem; font:400 1rem/1.45 'Segoe UI',sans-serif; background:#fffdf9; color:var(--ink)}
+#rsvp .typed :is(input,textarea) {width:100%; min-width:0; display:block; min-height:46px; border:1px solid var(--taupe); border-radius:0; margin-top:.4rem; padding:.6rem; font:400 1rem/1.45 var(--sans); background:#fffefe; color:var(--ink)}
 #rsvp :is(input[type=checkbox],input[type=radio]) {height:1.13rem; width:1.13rem; margin:0; flex:none}
 .party,.beverages {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1rem}
 #rsvp small {display:block; color:var(--text); line-height:1.5; font-size:.91rem; margin-bottom:.8rem}
 #rsvp .party label {margin-bottom:.55rem}
 #prev,#again,#amend {font: inherit; text-decoration:underline; text-underline-offset:.32em; background:none; border:none; min-height:46px; padding:.4rem .8rem}
-#again {color:var(--champagne); margin-top:1.6rem; font:1rem 'Segoe UI',sans-serif}
+#again {color:var(--champagne); margin-top:1.6rem; font:1rem var(--sans)}
 #rsvp .actions {justify-content:space-between;align-items:center}
 #next {margin-left:auto; width:auto}
 #receipt:empty {display:none}
@@ -268,7 +272,7 @@ footer a {white-space: nowrap; padding-block: .8rem}
 #questions summary {cursor:pointer;padding:.85rem 0}
 #questions ol {padding-left:1.7rem;color:var(--text);line-height:1.65}
 #questions li {margin-bottom:.5rem}
-#envelope .seal {display:flex;align-items:center;justify-content:center;height:5.25rem;width:5.25rem;background:radial-gradient(circle at 30% 20%,#85593b,#49281c 68%);box-shadow:0 6px 12px #41210f30,inset 0 0 0 3px #8f6145,inset 0 0 0 5px #4e3228,inset 0 0 0 6px #ce9c62}
+#envelope .seal {display:flex;align-items:center;justify-content:center;height:5.25rem;width:5.25rem;background:radial-gradient(circle at 30% 20%,#7a523b,#3a2117 68%);box-shadow:0 6px 12px #331f1730,inset 0 0 0 3px #835940,inset 0 0 0 5px #45291e,inset 0 0 0 6px #cab299}
 #envelope .seal svg {width:3.2rem}
 #rsvp .typed input::placeholder,#rsvp .typed textarea::placeholder{color:#785d51}
 @media (max-width:490px){#rsvp .button {width:auto;min-width:0}#next {flex:1}}
@@ -354,14 +358,14 @@ footer a {white-space: nowrap; padding-block: .8rem}
     <section class="dress" id="dress" aria-labelledby="palette">
       <div>
         <h2 id="palette">Дресс-код</h2>
-        <p>Для вдохновения мы собрали тёплые оттенки нашего приглашения. Строгих пожеланий по одежде пока нет.</p>
+        <p>Мы очень старались сделать праздник красивым и будем рады, если в своих нарядах вы поддержите тёплую палитру нашей свадьбы. Строгих ограничений нет — используйте эти оттенки для вдохновения.</p>
       </div>
       <ul aria-label="Палитра приглашения">
-        <li style="--swatch:var(--ink)">Тёмный шоколад</li>
-        <li style="--swatch:var(--mocha)">Мокко</li>
-        <li style="--swatch:var(--taupe)">Тауп</li>
-        <li style="--swatch:var(--champagne)">Шампань</li>
-        <li style="--swatch:var(--ivory)">Айвори</li>
+        <li style="--swatch:radial-gradient(circle at 30% 28%, #5b3c2d 0%, #382117 44%, #22120c 100%)">Горький шоколад</li>
+        <li style="--swatch:radial-gradient(circle at 32% 28%, #91654b 0%, #694633 48%, #472d1f 100%)">Какао</li>
+        <li style="--swatch:radial-gradient(circle at 34% 26%, #b69a87 0%, #8f7361 50%, #664e40 100%)">Тёплый мокко</li>
+        <li style="--swatch:radial-gradient(circle at 32% 26%, #e5d3bf 0%, #cab299 52%, #a28971 100%)">Шампань</li>
+        <li style="--swatch:radial-gradient(circle at 32% 26%, #f9f2ea 0%, #e6d6c7 52%, #cbb6a2 100%)">Айвори</li>
       </ul>
     </section>
     <section id="reply" aria-labelledby="question">

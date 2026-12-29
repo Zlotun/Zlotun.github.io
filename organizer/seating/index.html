@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf7f2">
+  <title>Рассадка гостей — закрытый редактор организаторов · Алтан и Тамара</title>
+  <link rel="stylesheet" href="seating.css">
+  <script defer src="seating.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#hall-stage">Перейти к плану зала</a>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="34" height="24" viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.6">
+          <circle cx="22" cy="22" r="15"/>
+          <circle cx="42" cy="22" r="15"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Рассадка гостей</h1>
+        <p class="subtitle">7 августа 2027 · Зал «На берегу» · предварительный план (~50 гостей)</p>
+      </div>
+    </div>
+
+    <div class="metrics" aria-label="Подсчёт мест и гостей" aria-live="polite">
+      <div class="metric"><span>Столов</span><strong id="m-tables">0</strong></div>
+      <div class="metric"><span>Мест</span><strong id="m-capacity">0</strong></div>
+      <div class="metric"><span>Рассажено</span><strong id="m-seated">0</strong></div>
+      <div class="metric"><span>Свободно</span><strong id="m-free">0</strong></div>
+      <div class="metric"><span>Без места</span><strong id="m-unseated">0</strong></div>
+      <button type="button" class="metric metric-dup" id="m-dups-btn" hidden title="Показать дубликаты имён">
+        <span>Дубликаты</span><strong id="m-dups">0</strong>
+      </button>
+    </div>
+
+    <div class="toolbar-actions">
+      <div class="segmented" role="group" aria-label="Режим отображения">
+        <button type="button" id="view-3d" class="seg-btn is-active" aria-pressed="true">Псевдо-3D</button>
+        <button type="button" id="view-2d" class="seg-btn" aria-pressed="false">План 2D</button>
+      </div>
+      <label class="tilt-control" title="Угол наклона псевдо-3D">
+        <span>Наклон</span>
+        <input type="range" id="tilt-range" min="0" max="42" value="30" aria-label="Угол псевдо-3D наклона">
+      </label>
+      <button type="button" class="btn btn-secondary" id="btn-undo" title="Отменить последнее действие (Ctrl+Z)" disabled>Отменить</button>
+      <button type="button" class="btn btn-secondary" id="btn-mask" aria-pressed="false" title="Скрыть имена гостей для показа экрана">Скрыть имена</button>
+      <button type="button" class="btn btn-secondary" id="btn-lock-open" title="Настроить локальный PIN-замок">Замок</button>
+      <button type="button" class="btn btn-primary" id="btn-save">Сохранить</button>
+      <button type="button" class="btn btn-secondary" id="btn-print">Печать</button>
+      <a class="btn btn-ghost" href="../../catalog/">Каталог декора</a>
+    </div>
+  </header>
+
+  <div class="privacy-strip" role="note">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </svg>
+    <span>Закрытая страница организаторов (<code>noindex</code>). Имена гостей хранятся только локально в вашем браузере и не публикуются в репозитории.</span>
+    <span id="save-status" class="save-status" role="status" aria-live="polite">Загружен демо-эскиз с плейсхолдерами</span>
+  </div>
+
+  <div id="duplicate-banner" class="duplicate-banner" role="alert" hidden>
+    <div class="dup-head">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+      </svg>
+      <strong>Обнаружены повторяющиеся имена гостей:</strong>
+    </div>
+    <ul id="duplicate-list" class="dup-list"></ul>
+  </div>
+
+  <div class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" aria-label="Столы и список гостей">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Добавить стол</h2>
+          <span class="hint">без ограничений</span>
+        </div>
+        <div class="add-table-grid">
+          <button type="button" class="btn btn-outline" data-add-table="6">+ Стол · 6 мест</button>
+          <button type="button" class="btn btn-outline" data-add-table="7">+ Стол · 7 мест</button>
+          <button type="button" class="btn btn-outline" data-add-table="8">+ Стол · 8 мест</button>
+          <button type="button" class="btn btn-outline" data-add-presidium="2">+ Президиум</button>
+        </div>
+      </section>
+
+      <section class="panel panel-grow" aria-labelledby="pool-heading">
+        <div class="panel-head">
+          <h2 id="pool-heading">Гости без места</h2>
+          <span class="badge" id="pool-count">0</span>
+        </div>
+        <form id="add-guest-form" class="add-guest-form">
+          <label class="sr-only" for="new-guest-input">Имя гостя или список имён с новой строки</label>
+          <textarea id="new-guest-input" rows="2" placeholder="Имя гостя (можно вставить список построчно)"></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">Добавить в список</button>
+        </form>
+        <div id="unseated-dropzone" class="unseated-dropzone" aria-label="Список гостей без места. Перетащите гостя на стул или верните сюда со стола">
+          <ul id="unseated-list" class="unseated-list"></ul>
+          <p id="unseated-empty" class="muted-note" hidden>Все добавленные гости рассажены. Перетащите занятый стул сюда, чтобы снять гостя с места.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Композиция и файлы</h2>
+        </div>
+        <div class="stack-btns">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-preset-central">Центральная + боковые под углом</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-clear-names">Очистить все имена гостей</button>
+          <div class="row-2">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-json">Экспорт JSON</button>
+            <label class="btn btn-outline btn-sm file-label">
+              Импорт JSON
+              <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+            </label>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-export-csv">Скачать список CSV</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Pseudo-3D Stage -->
+    <main class="stage-wrap" id="hall-stage" aria-label="Интерактивный план рассадки">
+      <div class="stage-hud" aria-label="Масштаб и подсказка">
+        <div class="zoom-controls">
+          <button type="button" class="icon-btn" id="zoom-out" aria-label="Уменьшить масштаб">−</button>
+          <span id="zoom-readout" class="zoom-readout">100%</span>
+          <button type="button" class="icon-btn" id="zoom-in" aria-label="Увеличить масштаб">+</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="zoom-fit">По центру</button>
+        </div>
+        <p class="stage-tip">Перетаскивайте столы за столешницу, гостей — между стульями. Круглая ручка поворачивает стол или выбранный стул.</p>
+      </div>
+
+      <div class="stage-viewport" id="stage-viewport">
+        <div class="hall-floor" id="hall-floor" role="application" aria-label="План зала «На берегу»">
+          <div class="hall-shore-wall" aria-hidden="true">
+            <span>Панорамные окна · ориентир к воде (план зала не подтверждён)</span>
+          </div>
+          <div class="hall-axis" aria-hidden="true"></div>
+          <div class="hall-medallion" aria-hidden="true">
+            <span>Центральная ось</span>
+          </div>
+          <div class="hall-entrance" aria-hidden="true">
+            <span>Вход в зал</span>
+          </div>
+          <div id="tables-layer" class="tables-layer"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Inspector -->
+    <aside class="inspector" id="inspector" aria-label="Параметры выбранного стола или гостя">
+      <div id="inspector-empty" class="inspector-section">
+        <h2>Инспектор плана</h2>
+        <p class="muted-note">Выберите стол или конкретный стул на схеме, чтобы изменить название, число мест (6–8), угол поворота или имя гостя.</p>
+        <div class="shortcut-box">
+          <h3>Управление с клавиатуры</h3>
+          <dl>
+            <dt>Стрелки</dt><dd>Сдвиг выбранного стола или стула</dd>
+            <dt>[ / ]</dt><dd>Поворот стола на ±5°</dd>
+            <dt>Q / E</dt><dd>Поворот выбранного стула на ±15°</dd>
+            <dt>Ctrl + S</dt><dd>Сохранить локально</dd>
+            <dt>Ctrl + Z</dt><dd>Отменить действие</dd>
+          </dl>
+        </div>
+        <div class="table-summary-box">
+          <h3>Столы в зале</h3>
+          <ul id="quick-tables-list" class="quick-tables-list"></ul>
+        </div>
+      </div>
+
+      <div id="inspector-table" class="inspector-section" hidden>
+        <div class="panel-head">
+          <h2>Параметры стола</h2>
+          <span class="badge" id="ins-table-kind">Гостевой</span>
+        </div>
+
+        <label class="field">
+          <span>Название стола</span>
+          <input type="text" id="ins-table-name" maxlength="48">
+        </label>
+
+        <div class="field">
+          <span>Количество стульев</span>
+          <div class="seat-count-row" id="ins-seat-counts" role="group" aria-label="Количество стульев за столом"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span>Поворот стола</span>
+            <strong id="ins-table-angle-val">0°</strong>
+          </div>
+          <input type="range" id="ins-table-angle" min="-180" max="180" step="1" value="0">
+          <div class="angle-presets">
+            <button type="button" class="chip-btn" data-table-rot="-15">−15°</button>
+            <button type="button" class="chip-btn" data-table-rot="-5">−5°</button>
+            <button type="button" class="chip-btn" data-table-rot-set="0">0°</button>
+            <button type="button" class="chip-btn" data-table-rot="5">+5°</button>
+            <button type="button" class="chip-btn" data-table-rot="15">+15°</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <label class="field">
+            <span>Координата X</span>
+            <input type="number" id="ins-table-x" min="60" max="1140" step="10">
+          </label>
+          <label class="field">
+            <span>Координата Y</span>
+            <input type="number" id="ins-table-y" min="60" max="700" step="10">
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span>Гости за этим столом</span>
+            <span class="hint" id="ins-table-fill">0/8</span>
+          </div>
+          <ul id="ins-table-seats" class="ins-seats-list"></ul>
+        </div>
+
+        <div class="row-2 inspector-footer-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-dup-table">Дублировать</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-del-table">Удалить стол</button>
+        </div>
+      </div>
+
+      <div id="inspector-seat" class="inspector-section" hidden>
+        <div class="panel-head">
+          <h2 id="ins-seat-title">Стул</h2>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-back-to-table">К столу</button>
+        </div>
+
+        <label class="field">
+          <span>Имя гостя</span>
+          <input type="text" id="ins-seat-guest" maxlength="80" placeholder="Свободное место">
+        </label>
+
+        <label class="field">
+          <span>Пометка (локально: меню, ребёнок, VIP)</span>
+          <input type="text" id="ins-seat-note" maxlength="60" placeholder="Например: без мяса или детский стул">
+        </label>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span>Поворот стула и гостя</span>
+            <strong id="ins-seat-angle-val">0°</strong>
+          </div>
+          <input type="range" id="ins-seat-angle" min="-180" max="180" step="5" value="0">
+          <div class="angle-presets">
+            <button type="button" class="chip-btn" data-seat-rot="-30">−30°</button>
+            <button type="button" class="chip-btn" data-seat-rot="-15">−15°</button>
+            <button type="button" class="chip-btn" data-seat-rot-set="0">0°</button>
+            <button type="button" class="chip-btn" data-seat-rot="15">+15°</button>
+            <button type="button" class="chip-btn" data-seat-rot="30">+30°</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <label class="field">
+            <span>Сдвиг стула X (px)</span>
+            <input type="number" id="ins-seat-dx" min="-36" max="36" step="4">
+          </label>
+          <label class="field">
+            <span>Сдвиг стула Y (px)</span>
+            <input type="number" id="ins-seat-dy" min="-36" max="36" step="4">
+          </label>
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs" id="btn-reset-seat-pose">Сбросить поворот и сдвиг стула</button>
+
+        <div class="field">
+          <span>Пересадить на другое место</span>
+          <div class="move-seat-row">
+            <select id="ins-seat-target" aria-label="Выберите целевое место"></select>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-move-seat">Пересадить</button>
+          </div>
+        </div>
+
+        <div class="row-2 inspector-footer-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-unseat-guest">В список без места</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-clear-seat">Очистить место</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Print-only structured roster -->
+  <section class="print-roster" id="print-roster" aria-label="Печатный список рассадки"></section>
+
+  <!-- Local PIN Lock Dialog -->
+  <dialog id="pin-dialog" class="modal-dialog" aria-labelledby="pin-dialog-title">
+    <form method="dialog" class="modal-card" id="pin-form">
+      <h2 id="pin-dialog-title">Локальный замок организатора</h2>
+      <p class="muted-note" id="pin-dialog-desc">Задайте 4–8 символов, чтобы закрыть схему рассадки на этом устройстве. Хэш хранится только в вашем браузере.</p>
+      <label class="field">
+        <span>Код доступа</span>
+        <input type="password" id="pin-input" autocomplete="off" minlength="4" maxlength="16" placeholder="Минимум 4 символа">
+      </label>
+      <p class="error-text" id="pin-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="pin-cancel">Закрыть</button>
+        <button type="button" class="btn btn-danger" id="pin-remove" hidden>Снять замок</button>
+        <button type="submit" class="btn btn-primary" id="pin-submit">Сохранить замок</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="lock-screen" class="lock-screen" hidden>
+    <form class="lock-card" id="unlock-form">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="42" height="30" viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.4">
+          <circle cx="22" cy="22" r="15"/><circle cx="42" cy="22" r="15"/>
+        </svg>
+      </div>
+      <h2>Закрытая рассадка организаторов</h2>
+      <p class="muted-note">Введите локальный код доступа, чтобы открыть схему рассадки.</p>
+      <label class="field">
+        <span>Код доступа</span>
+        <input type="password" id="unlock-input" autocomplete="off" required>
+      </label>
+      <p class="error-text" id="unlock-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary">Открыть схему</button>
+    </form>
+  </div>
+</body>
+</html>

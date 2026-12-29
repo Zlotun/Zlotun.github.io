@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf7f2">
+  <title>Визуальный каталог декора и финала — Алтан и Тамара · 7 августа 2027</title>
+  <link rel="stylesheet" href="catalog.css">
+  <script defer src="data.js"></script>
+  <script defer src="illustrations.js"></script>
+  <script defer src="catalog.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalog-main">Перейти к вариантам</a>
+
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-rings" aria-hidden="true">
+          <svg width="38" height="26" viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="22" cy="22" r="15"/><circle cx="42" cy="22" r="15"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Визуальный каталог оформления</h1>
+          <p class="header-meta">Алтан и Тамара · 7 августа 2027 · Зал «На берегу», ~50 гостей (место, время и число гостей предварительные)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="btn-shortlist-toggle" aria-pressed="false">
+          <span>Избранное (<span id="fav-count">0</span>)</span>
+        </button>
+        <button type="button" class="btn btn-outline" id="btn-export-shortlist">Экспорт подборки</button>
+        <button type="button" class="btn btn-outline" id="btn-print">Печать</button>
+        <a class="btn btn-primary" href="../organizer/seating/">Редактор рассадки</a>
+      </div>
+    </div>
+
+    <div class="palette-bar" aria-label="Утверждённая палитра референса">
+      <span class="palette-title">Палитра референса:</span>
+      <ul class="swatches">
+        <li><i style="--sw:radial-gradient(circle at 30% 28%, #5b3c2d 0%, #382117 44%, #22120c 100%)"></i>Горький шоколад <code>#331F17</code></li>
+        <li><i style="--sw:radial-gradient(circle at 32% 28%, #91654b 0%, #694633 48%, #472d1f 100%)"></i>Какао <code>#694633</code></li>
+        <li><i style="--sw:radial-gradient(circle at 34% 26%, #b69a87 0%, #8f7361 50%, #664e40 100%)"></i>Тёплый мокко <code>#8F7361</code></li>
+        <li><i style="--sw:radial-gradient(circle at 32% 26%, #e5d3bf 0%, #cab299 52%, #a28971 100%)"></i>Шампань <code>#CAB299</code></li>
+        <li><i style="--sw:radial-gradient(circle at 32% 26%, #f9f2ea 0%, #e6d6c7 52%, #cbb6a2 100%)"></i>Айвори <code>#E6D6C7</code></li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="notice-banner" role="note">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>
+    </svg>
+    <p>
+      <strong>Сверка с Задачником:</strong> живой Задачник закрыт экраном входа/PIN, поэтому текущие задачи не изменялись и не помечались завершёнными.
+      Голосовое сообщение про <strong>«Стол с угощениями»</strong> было недоступно без входа — в соответствующем разделе оставлена явная пометка для уточнения.
+      Вместо отсутствующих личных фотографий везде использованы чистые <em>placeholders</em>.
+    </p>
+  </div>
+
+  <div class="layout">
+    <aside class="zone-nav" aria-label="Разделы каталога">
+      <div class="nav-search">
+        <label class="sr-only" for="catalog-search">Поиск по вариантам и материалам</label>
+        <input type="search" id="catalog-search" placeholder="Поиск по вариантам, материалам...">
+      </div>
+      <div class="material-filters" id="material-filters" role="group" aria-label="Фильтр по акценту">
+        <button type="button" class="filter-chip is-active" data-tag="all">Все</button>
+        <button type="button" class="filter-chip" data-tag="silk">Текстиль и шёлк</button>
+        <button type="button" class="filter-chip" data-tag="glass">Стекло и свет</button>
+        <button type="button" class="filter-chip" data-tag="wood">Дерево и бумага</button>
+        <button type="button" class="filter-chip" data-tag="flora">Флористика</button>
+      </div>
+      <nav aria-label="Зоны оформления">
+        <ul id="zone-menu" class="zone-menu"></ul>
+      </nav>
+      <div class="nav-summary" id="nav-summary"></div>
+    </aside>
+
+    <main class="catalog-main" id="catalog-main">
+      <div class="zone-header" id="zone-header"></div>
+      <div id="catalog-grid" class="catalog-grid"></div>
+      <div id="empty-results" class="empty-results" hidden>
+        <p>По текущему фильтру вариантов не найдено.</p>
+        <button type="button" class="btn btn-outline" id="btn-reset-filters">Сбросить фильтры</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Variant Detail Modal -->
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+    <div class="detail-card">
+      <div class="detail-top">
+        <div>
+          <span class="detail-zone-label" id="detail-zone"></span>
+          <h2 id="detail-title"></h2>
+        </div>
+        <button type="button" class="icon-close" id="detail-close" aria-label="Закрыть окно">×</button>
+      </div>
+      <div class="detail-body">
+        <div class="detail-visual" id="detail-visual"></div>
+        <div class="detail-info">
+          <p class="detail-desc" id="detail-desc"></p>
+          <dl class="detail-specs" id="detail-specs"></dl>
+          <div class="detail-tags" id="detail-tags"></div>
+          <div class="detail-actions">
+            <button type="button" class="btn btn-primary" id="detail-fav-btn">Добавить в избранное</button>
+            <button type="button" class="btn btn-outline" id="detail-prev">← Предыдущий</button>
+            <button type="button" class="btn btn-outline" id="detail-next">Следующий →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

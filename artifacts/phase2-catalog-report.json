@@ -1,0 +1,29 @@
+{
+  "zones": {
+    "welcome": 12,
+    "presidium": 12,
+    "guest-tables": 12,
+    "easel": 12,
+    "stand-150x100": 12,
+    "ceremony": 12,
+    "treats-table": 12,
+    "interactive-table": 12,
+    "tears-basket": 12,
+    "kids-corner": 12,
+    "selfie-mirror": 12
+  },
+  "totalDecorVariants": 132,
+  "finaleVariants": 6,
+  "checks": {
+    "all11ZonesHave10To15Variants": true,
+    "stand150x100PlaceholdersAndDistinctSvgsOk": true,
+    "ceremonyOptionalNoteOk": true,
+    "treatsZadachnikVoiceNoteOk": true,
+    "finaleBudget7To8kNoDronesNoPurchasesOk": true,
+    "favoritesPersistenceOk": true,
+    "detailModalOk": true,
+    "mobile390NoOverflowOk": true,
+    "externalRequests": 0,
+    "errors": []
+  }
+}
